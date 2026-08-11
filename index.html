@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>GeManga — მანჰვას წიგნადი</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- Ambient ink texture layer -->
+<div class="ink-bg" aria-hidden="true"></div>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="brand brand--auth">
+      <span class="brand__mark">G</span>
+      <span class="brand__name">GeManga</span>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab is-active" data-auth-tab="login" id="authTabLogin">შესვლა</button>
+      <button class="auth-tab" data-auth-tab="register" id="authTabRegister">რეგისტრაცია</button>
+    </div>
+
+    <!-- Login -->
+    <form class="auth-form is-active" id="loginForm" data-auth-panel="login" onsubmit="return false;">
+      <div class="form-field">
+        <input type="text" class="text-input" id="loginUsername" placeholder="მომხმარებელი" autocomplete="username">
+      </div>
+      <div class="form-field">
+        <input type="password" class="text-input" id="loginPassword" placeholder="პაროლი" autocomplete="current-password">
+      </div>
+      <p class="auth-error" id="loginError" hidden></p>
+      <button type="submit" class="submit-btn" id="loginSubmit">შესვლა</button>
+    </form>
+
+    <!-- Register -->
+    <form class="auth-form" id="registerForm" data-auth-panel="register" onsubmit="return false;">
+      <div class="form-field">
+        <input type="text" class="text-input" id="registerUsername" placeholder="მომხმარებელი (მინ. 3 სიმბოლო)" autocomplete="username">
+      </div>
+      <div class="form-field">
+        <input type="password" class="text-input" id="registerPassword" placeholder="პაროლი (მინ. 6 სიმბოლო)" autocomplete="new-password">
+        <div class="pw-strength" id="pwStrength" hidden>
+          <div class="pw-strength__bar"><span id="pwStrengthFill"></span></div>
+          <span class="pw-strength__label" id="pwStrengthLabel"></span>
+        </div>
+      </div>
+      <p class="auth-error" id="registerError" hidden></p>
+      <button type="submit" class="submit-btn" id="registerSubmit" disabled>რეგისტრაცია</button>
+    </form>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar__inner">
+
+    <div class="topbar__row" id="topbarHome">
+      <div class="brand">
+        <span class="brand__mark">G</span>
+        <span class="brand__name">GeManga</span>
+      </div>
+    </div>
+
+    <div class="topbar__row topbar__row--page" id="topbarPage" hidden>
+      <span class="topbar__page-title" id="pageTitle"></span>
+    </div>
+
+    <div class="searchwrap" id="searchwrapHome">
+      <form class="searchbar" role="search" onsubmit="return false;" id="searchbarHome">
+        <svg class="searchbar__icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input type="text" class="searchbar__input" id="searchInput" placeholder="მოძებნე მანჰვა..." autocomplete="off">
+        <button type="button" class="searchbar__clear" id="searchClearBtn" aria-label="გასუფთავება" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+      <div class="search-filters" id="searchFilters" hidden>
+        <button type="button" class="search-filter is-active" data-search-scope="titles">თაითლი</button>
+        <button type="button" class="search-filter" data-search-scope="people">ხალხი</button>
+      </div>
+      <div class="search-results" id="searchResults" hidden></div>
+    </div>
+
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ PAGE: HOME ============ -->
+  <section class="page is-active" id="page-home">
+
+    <section class="panel-section panel-section--first" id="library">
+      <div class="panel-section__head">
+        <h2 class="panel-section__title">რეკომენდაციები</h2>
+      </div>
+      <div class="title-rail" id="titleGrid"></div>
+      <div class="empty-panel" id="titleGridEmpty">
+        <div class="empty-panel__art" aria-hidden="true">
+          <svg width="72" height="72" viewBox="0 0 120 120" fill="none">
+            <rect x="10" y="14" width="100" height="70" rx="6" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6" opacity="0.5"/>
+            <path d="M30 60 Q45 40 60 55 T92 45" stroke="currentColor" stroke-width="2" opacity="0.6" fill="none"/>
+            <circle cx="60" cy="55" r="3" fill="currentColor" opacity="0.7"/>
+          </svg>
+        </div>
+        <p class="empty-panel__title">ჯერ ცარიელია</p>
+      </div>
+    </section>
+
+    <section class="panel-section" id="recent">
+      <div class="panel-section__head">
+        <h2 class="panel-section__title">ბოლოს წაკითხული</h2>
+      </div>
+      <div class="title-rail" id="recentGrid"></div>
+      <div class="empty-panel empty-panel--alt" id="recentGridEmpty">
+        <div class="empty-panel__art" aria-hidden="true">
+          <svg width="72" height="72" viewBox="0 0 120 120" fill="none">
+            <rect x="24" y="10" width="46" height="64" rx="4" stroke="currentColor" stroke-width="2" opacity="0.5"/>
+            <rect x="50" y="26" width="46" height="64" rx="4" stroke="currentColor" stroke-width="2" opacity="0.7"/>
+          </svg>
+        </div>
+        <p class="empty-panel__title">ჯერ ცარიელია</p>
+      </div>
+    </section>
+
+  </section>
+
+  <!-- ============ PAGE: INVENTORY ============ -->
+  <section class="page" id="page-inventory">
+    <section class="panel-section panel-section--first">
+      <div class="empty-panel" id="bookmarksEmpty">
+        <div class="empty-panel__art" aria-hidden="true">
+          <svg width="72" height="72" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="7" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.5 12h17" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <p class="empty-panel__title">ჯერ ცარიელია</p>
+      </div>
+      <div class="title-grid" id="bookmarksGrid"></div>
+    </section>
+  </section>
+
+  <!-- ============ PAGE: NOTIFICATIONS ============ -->
+  <section class="page" id="page-notifications">
+    <section class="panel-section panel-section--first">
+      <div class="profile-tabs">
+        <button class="profile-tab is-active" data-notif-tab="system">სისტემური</button>
+        <button class="profile-tab" data-notif-tab="requests">მეგობრობის მოთხოვნები</button>
+      </div>
+
+      <div class="notif-panel is-active" data-notif-panel="system" id="notifSystemPanel">
+        <div class="empty-panel" id="notifSystemEmpty">
+          <div class="empty-panel__art" aria-hidden="true">
+            <svg width="72" height="72" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 0 1 12 0c0 4 1.5 5.5 2 6.5H4c.5-1 2-2.5 2-6.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 18.5a2.5 2.5 0 0 0 5 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <p class="empty-panel__title">ჯერ ცარიელია</p>
+        </div>
+        <div class="notif-list" id="notifSystemList"></div>
+      </div>
+
+      <div class="notif-panel" data-notif-panel="requests" id="notifRequestsPanel">
+        <div class="empty-panel" id="notifRequestsEmpty">
+          <div class="empty-panel__art" aria-hidden="true">
+            <svg width="72" height="72" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="7" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M17 8h4M19 6v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <p class="empty-panel__title">ჯერ ცარიელია</p>
+        </div>
+        <div class="notif-list" id="notifRequestsList"></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============ PAGE: SETTINGS ============ -->
+  <section class="page" id="page-settings">
+    <section class="panel-section panel-section--first">
+      <div class="setting-row">
+        <span class="setting-row__label">მეგობრობის მოთხოვნები</span>
+        <label class="switch">
+          <input type="checkbox" id="settingFriendReq" checked>
+          <span class="switch__track"><span class="switch__thumb"></span></span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <span class="setting-row__label">გაცვლის მოთხოვნები</span>
+        <label class="switch">
+          <input type="checkbox" id="settingTradeReq" checked>
+          <span class="switch__track"><span class="switch__thumb"></span></span>
+        </label>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============ PAGE: PROFILE (own + other) ============ -->
+  <section class="page" id="page-profile">
+    <section class="panel-section panel-section--first">
+
+      <div class="profile-head">
+        <button class="profile-avatar" id="avatarBtn" aria-label="ავატარის შეცვლა">
+          <span class="profile-avatar__circle" id="avatarCircle"></span>
+          <span class="profile-avatar__edit" id="avatarEditMark">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 20l1-4 11-11 3 3-11 11-4 1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+        <input type="file" id="avatarInput" accept="image/*" hidden>
+
+        <input type="text" class="username-input" id="usernameInput" value="User123" maxlength="20">
+        <p class="username-static" id="usernameStatic" hidden></p>
+
+        <button class="friend-req-btn" id="friendReqBtn" hidden aria-label="მეგობრობის მოთხოვნა">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="profile-tabs">
+        <button class="profile-tab is-active" data-profile-tab="inventory">ინვენტარი</button>
+        <button class="profile-tab" data-profile-tab="trades">გაცვლების ისტორია</button>
+        <button class="profile-tab" data-profile-tab="friends">მეგობრების სია</button>
+      </div>
+
+      <div class="profile-tab-panel is-active" data-profile-panel="inventory">
+        <div class="empty-panel">
+          <p class="empty-panel__title">ჯერ ცარიელია</p>
+        </div>
+      </div>
+      <div class="profile-tab-panel" data-profile-panel="trades">
+        <div class="empty-panel">
+          <p class="empty-panel__title">ჯერ ცარიელია</p>
+        </div>
+      </div>
+      <div class="profile-tab-panel" data-profile-panel="friends">
+        <div class="empty-panel" id="friendsEmpty">
+          <p class="empty-panel__title">ჯერ ცარიელია</p>
+        </div>
+        <div class="friends-grid" id="friendsGrid"></div>
+      </div>
+
+      <button class="create-title-btn" data-nav="create-title" id="createTitleBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        ტაიტლის შექმნა
+      </button>
+
+    </section>
+  </section>
+
+  <!-- ============ PAGE: CREATE TITLE ============ -->
+  <section class="page" id="page-create-title">
+    <section class="panel-section panel-section--first">
+
+      <button class="cover-picker" id="coverPickerBtn">
+        <span class="cover-picker__preview" id="coverPreview"></span>
+        <span class="cover-picker__hint" id="coverHint">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="10" r="1.6" stroke="currentColor" stroke-width="1.6"/><path d="m5 17 4.5-4.5L13 16l3-3 3 3" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
+      <input type="file" id="coverInput" accept="image/*" hidden>
+
+      <div class="form-field">
+        <input type="text" class="text-input" id="titleNameInput" placeholder="სათაური">
+      </div>
+
+      <div class="form-field">
+        <input type="text" class="text-input" id="titleCategoryInput" placeholder="კატეგორია (მაგ: მანჰვა)">
+      </div>
+
+      <div class="form-field">
+        <textarea class="text-input text-input--area" id="titleDescInput" placeholder="აღწერა" rows="4"></textarea>
+      </div>
+
+      <div class="form-field">
+        <input type="text" class="text-input" id="titleTagsInput" placeholder="თეგები (მძიმით გამოყოფილი)">
+      </div>
+
+      <div class="form-field">
+        <span class="chapters-editor__label">გვერდები და თავები</span>
+        <div class="chapter-settings">
+          <div class="chapter-settings__row">
+            <span class="chapter-settings__label">გვერდი 1 თავში</span>
+            <input type="number" class="chapter-settings__input" id="pagesPerChapterInput" min="1" value="10">
+          </div>
+          <div class="chapter-settings__row">
+            <span class="chapter-settings__label">ფოტო 1 გვერდში</span>
+            <input type="number" class="chapter-settings__input" id="photosPerPageInput" min="1" value="1">
+          </div>
+        </div>
+
+        <button class="upload-picker" id="archivePickerBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 16V4M12 4 7 9M12 4l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span id="archivePickerLabel">არქივის ატვირთვა (ZIP)</span>
+        </button>
+        <input type="file" id="archiveInput" accept=".zip" hidden>
+
+        <p class="chapter-settings__preview" id="chapterPreview" hidden></p>
+      </div>
+
+      <button class="submit-btn" id="createTitleSubmit" disabled>ტაიტლის შექმნა</button>
+
+    </section>
+  </section>
+
+  <!-- ============ PAGE: TITLE DETAIL ============ -->
+  <section class="page" id="page-title-detail">
+    <section class="title-detail">
+
+      <div class="title-detail__banner" id="titleDetailBanner">
+        <div class="title-detail__banner-bg" id="titleDetailBannerBg"></div>
+        <div class="title-detail__banner-fade"></div>
+        <div class="title-detail__cover" id="titleDetailCover"></div>
+      </div>
+
+      <div class="title-detail__body">
+        <p class="title-detail__meta" id="titleDetailMeta"></p>
+        <h1 class="title-detail__name" id="titleDetailName">სათაური</h1>
+
+        <div class="title-detail__stats">
+          <span class="title-detail__stat" id="titleDetailChapters">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span id="titleDetailChaptersCount">0</span>
+          </span>
+          <span class="title-detail__stat" id="titleDetailBookmarksStat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 4h12v17l-6-4-6 4V4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <span id="titleDetailBookmarksLabel">არ არის შენახული</span>
+          </span>
+        </div>
+
+        <div class="title-detail__tabs">
+          <button class="profile-tab is-active" data-detail-tab="main">მთავარი</button>
+          <button class="profile-tab" data-detail-tab="chapters">თავები</button>
+          <button class="profile-tab" data-detail-tab="comments">კომენტარები</button>
+        </div>
+
+        <div class="detail-panel is-active" data-detail-panel="main">
+          <div class="title-detail__desc-wrap">
+            <p class="title-detail__desc" id="titleDetailDesc">აღწერა არ არის დამატებული.</p>
+            <button class="desc-toggle" id="descToggleBtn" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="title-detail__tags" id="titleDetailTags"></div>
+        </div>
+
+        <div class="detail-panel" data-detail-panel="chapters">
+          <div class="chapters-list" id="chaptersList"></div>
+        </div>
+
+        <div class="detail-panel" data-detail-panel="comments">
+          <div class="comment-form">
+            <textarea class="text-input text-input--area" id="commentInput" placeholder="დაწერე კომენტარი..." rows="2"></textarea>
+            <button class="submit-btn" id="commentSubmitBtn">გაგზავნა</button>
+          </div>
+          <div class="empty-panel" id="commentsEmpty">
+            <p class="empty-panel__title">ჯერ ცარიელია</p>
+          </div>
+          <div class="comment-list" id="commentsList"></div>
+        </div>
+      </div>
+
+      <div class="title-detail__actionbar">
+        <button class="read-btn" id="readBtn">კითხვა</button>
+        <button class="bookmark-btn" id="bookmarkBtn" aria-label="შენახვა">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 4h12v17l-6-4-6 4V4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+    </section>
+  </section>
+
+  <!-- ============ PAGE: READER ============ -->
+  <section class="page" id="page-reader">
+    <div class="reader">
+      <div class="reader__pages" id="readerPages"></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar" aria-label="მთავარი ნავიგაცია">
+  <button class="tabbar__item is-active" data-tab="home" aria-label="მთავარი">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 11.5 12 4l8 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9h12v-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="tabbar__label">მთავარი</span>
+  </button>
+  <button class="tabbar__item" data-tab="inventory" aria-label="ინვენტარი">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="7" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3.5 12h17" stroke="currentColor" stroke-width="1.8"/></svg>
+    <span class="tabbar__label">ინვენტარი</span>
+  </button>
+  <button class="tabbar__item tabbar__item--avatar" data-tab="profile" aria-label="პროფილი">
+    <span class="avatar-circle" id="tabbarAvatar" aria-hidden="true"></span>
+  </button>
+  <button class="tabbar__item" data-tab="notifications" aria-label="შეტყობინებები">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 0 1 12 0c0 4 1.5 5.5 2 6.5H4c.5-1 2-2.5 2-6.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 18.5a2.5 2.5 0 0 0 5 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="tabbar__label--badge" id="notifBadge" hidden></span>
+    <span class="tabbar__label">შეტყობინებები</span>
+  </button>
+  <button class="tabbar__item" data-tab="settings" aria-label="პარამეტრები">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2.2M12 18.8V21M21 12h-2.2M5.2 12H3M18.4 5.6l-1.55 1.55M7.15 16.85 5.6 18.4M18.4 18.4l-1.55-1.55M7.15 7.15 5.6 5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="tabbar__label">პარამეტრები</span>
+  </button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
